@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AP ASTraM - Sync Vehicle Registration</title>
+    <meta name="description" content="Securely sync and register your vehicle details in the AP ASTraM application.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #080c14;
+            --card-bg: rgba(15, 22, 40, 0.75);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary: #2563eb;
+            --primary-hover: #3b82f6;
+            --primary-glow: rgba(37, 99, 235, 0.4);
+            --accent: #00f2fe;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --plate-bg: #f8fafc;
+            --plate-border: #1e293b;
+            --plate-text: #0f172a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Ambient Background Glows */
+        .bg-glow-1 {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.15) 0%, transparent 70%);
+            z-index: 1;
+            pointer-events: none;
+            animation: floatGlow 15s ease-in-out infinite alternate;
+        }
+
+        .bg-glow-2 {
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 55vw;
+            height: 55vw;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.12) 0%, transparent 70%);
+            z-index: 1;
+            pointer-events: none;
+            animation: floatGlow 20s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(5%, 5%) scale(1.1); }
+        }
+
+        /* Main Container Card */
+        .container {
+            width: 100%;
+            max-width: 440px;
+            z-index: 10;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 36px 28px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 25px 50px rgba(37, 99, 235, 0.15);
+        }
+
+        .badge {
+            background: rgba(37, 99, 235, 0.12);
+            border: 1px solid rgba(37, 99, 235, 0.25);
+            color: #60a5fa;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .logo-container {
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .logo-svg {
+            width: 80px;
+            height: 80px;
+            filter: drop-shadow(0 0 15px rgba(37, 99, 235, 0.4));
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--text-main) 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 28px;
+            max-width: 90%;
+        }
+
+        /* Real-life Indian License Plate UI */
+        .license-plate-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .plate-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            text-align: left;
+            padding-left: 4px;
+        }
+
+        .license-plate {
+            background: var(--plate-bg);
+            border: 3px solid var(--plate-border);
+            border-radius: 8px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+            position: relative;
+        }
+
+        .plate-ind {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-right: 1.5px solid rgba(15, 23, 42, 0.2);
+            padding-right: 10px;
+            margin-right: 10px;
+            color: #000080;
+            font-weight: 700;
+            font-size: 0.65rem;
+            line-height: 1.1;
+        }
+
+        .plate-ind svg {
+            width: 16px;
+            height: 12px;
+            margin-bottom: 2px;
+        }
+
+        .plate-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--plate-text);
+            letter-spacing: 4px;
+            flex-grow: 1;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        /* Ride Details Display */
+        .ride-info {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            width: 100%;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .info-value.vid {
+            color: var(--accent);
+        }
+
+        /* Action Button */
+        .action-button {
+            width: 100%;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border: none;
+            border-radius: 16px;
+            padding: 18px 28px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 20px var(--primary-glow);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5), 0 0 12px rgba(0, 242, 254, 0.3);
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .action-button:active {
+            transform: translateY(1px);
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .button-desc {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-top: 14px;
+            max-width: 90%;
+        }
+
+        /* Parameters Toggle for manual override */
+        .advanced-toggle {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.35);
+            text-decoration: none;
+            cursor: pointer;
+            margin-top: 24px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.2s ease;
+            user-select: none;
+        }
+
+        .advanced-toggle:hover {
+            color: var(--text-main);
+        }
+
+        .advanced-panel {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 12px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: slideDown 0.25s ease-out;
+            text-align: left;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .form-group input {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            background: rgba(17, 24, 39, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 14px 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 100;
+            pointer-events: none;
+            max-width: 90%;
+            text-align: left;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast-icon {
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        footer {
+            margin-top: 36px;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.25);
+            text-align: center;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+
+    <div class="container">
+        <!-- Main Card -->
+        <div class="card">
+            <div class="badge">NTR Police Department</div>
+            
+            <div class="logo-container">
+                <!-- SVG Emblem Badge -->
+                <svg class="logo-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 2Z" fill="url(#grad)" />
+                    <path d="M12 6L13.8 9.6L17.8 10.2L14.9 13L15.6 17L12 15.1L8.4 17L9.1 13L6.2 10.2L10.2 9.6L12 6Z" fill="#ffffff" />
+                    <defs>
+                        <linearGradient id="grad" x1="3" y1="2" x2="21" y2="23" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#2563eb" />
+                            <stop offset="1" stop-color="#00f2fe" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+
+            <h1>AP ASTraM</h1>
+            <p class="subtitle">Automatic Smart Traffic Monitoring and Violation Registration Portal</p>
+
+            <!-- Dynamic Indian License Plate Display -->
+            <div class="license-plate-container">
+                <div class="plate-label">Vehicle Registration</div>
+                <div class="license-plate">
+                    <div class="plate-ind">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.5" />
+                            <circle cx="12" cy="12" r="4" fill="currentColor" />
+                            <path d="M12 2V22M2 12H22M5 5L19 19M5 19L19 5" stroke="currentColor" stroke-width="0.8" />
+                        </svg>
+                        IND
+                    </div>
+                    <div class="plate-number" id="plateNoDisplay">AP39UM0228</div>
+                </div>
+            </div>
+
+            <!-- Ride Details -->
+            <div class="ride-info">
+                <div class="info-item">
+                    <span class="info-label">Vehicle ID</span>
+                    <span class="info-value vid" id="vidDisplay">9428</span>
+                </div>
+                <div class="info-item" style="text-align: right; align-items: flex-end;">
+                    <span class="info-label">Current Status</span>
+                    <span class="info-value" style="color: var(--success); display: flex; align-items: center; gap: 4px;">
+                        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--success); display: inline-block;"></span>
+                        Ready to Sync
+                    </span>
+                </div>
+            </div>
+
+            <!-- One Single Action Button -->
+            <a class="action-button" id="registerBtn" style="text-decoration: none;">
+                <span class="spinner" id="btnSpinner"></span>
+                <span id="btnText">Open App & Register</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" id="btnIcon"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+            <p class="button-desc" id="deviceHelpText">Launches AP ASTraM if installed, otherwise redirects you to download it.</p>
+
+            <!-- Parameters Toggle -->
+            <div class="advanced-toggle" id="advancedToggle">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                Developer Options / Test Custom Parameters
+            </div>
+
+            <!-- Parameters Panel -->
+            <div class="advanced-panel" id="advancedPanel">
+                <div class="form-group">
+                    <label for="vidInput">Vehicle ID (vid)</label>
+                    <input type="text" id="vidInput" placeholder="9428">
+                </div>
+                <div class="form-group">
+                    <label for="vnoInput">Vehicle Plate No (vno)</label>
+                    <input type="text" id="vnoInput" placeholder="AP39UM0228">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+        </span>
+        <span id="toastMessage">Syncing...</span>
+    </div>
+
+    <footer>
+        &copy; 2026 Andhra Pradesh State Police. Department of Traffic Safety.
+    </footer>
+
+    <!-- Logic for deep link navigation & dynamic parameter parsing -->
+    <script>
+        // DOM Elements
+        const plateNoDisplay = document.getElementById('plateNoDisplay');
+        const vidDisplay = document.getElementById('vidDisplay');
+        const registerBtn = document.getElementById('registerBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const btnIcon = document.getElementById('btnIcon');
+        const advancedToggle = document.getElementById('advancedToggle');
+        const advancedPanel = document.getElementById('advancedPanel');
+        const vidInput = document.getElementById('vidInput');
+        const vnoInput = document.getElementById('vnoInput');
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const deviceHelpText = document.getElementById('deviceHelpText');
+
+        // State variables
+        let vid = '9428';
+        let vno = 'AP39UM0228';
+        let redirectTimer = null;
+        const appStoreUrl = 'https://apps.apple.com/in/app/ap-astram/id6755146299';
+
+        // Read query parameters from URL
+        function parseQueryParams() {
+            const params = new URLSearchParams(window.location.search);
+            const queryVid = params.get('vid');
+            const queryVno = params.get('vno');
+
+            if (queryVid) vid = queryVid;
+            if (queryVno) vno = queryVno.replace(/[-\s]/g, '').toUpperCase(); // Clean license plate spaces/hyphens
+
+            updateUI();
+        }
+
+        // Update displayed values & inputs
+        function updateUI() {
+            plateNoDisplay.textContent = formatLicensePlate(vno);
+            vidDisplay.textContent = vid;
+            
+            vidInput.value = vid;
+            vnoInput.value = vno;
+            
+            updateHelpText();
+        }
+
+        function updateHelpText() {
+            const os = getOS();
+            const iosScheme = `apastram://ride?vid=${encodeURIComponent(vid)}&vno=${encodeURIComponent(vno)}`;
+            const androidIntent = `intent://vehicle.ntrpolice.in/ride/?vid=${encodeURIComponent(vid)}&vno=${encodeURIComponent(vno)}#Intent;scheme=https;package=com.APASTraM;end;`;
+
+            if (os === 'iOS') {
+                deviceHelpText.textContent = "Launches AP ASTraM if installed on your iPhone. If missing, it will open the App Store.";
+                btnText.textContent = "Open in AP ASTraM";
+                registerBtn.href = iosScheme;
+            } else if (os === 'Android') {
+                deviceHelpText.textContent = "Launches AP ASTraM if installed on your Android device. If missing, it will open Google Play.";
+                btnText.textContent = "Open in AP ASTraM";
+                registerBtn.href = androidIntent;
+            } else {
+                deviceHelpText.textContent = "Open this link on your iPhone or Android phone to sync directly to the app.";
+                btnText.textContent = "Get AP ASTraM App";
+                registerBtn.href = appStoreUrl;
+            }
+        }
+
+        // Clean & Format plate display for aesthetic look (e.g. AP 39 UM 0228)
+        function formatLicensePlate(str) {
+            const clean = str.replace(/[-\s]/g, '').toUpperCase();
+            if (clean.length >= 6) {
+                const state = clean.substring(0, 2);
+                const district = clean.substring(2, 4);
+                const letters = clean.substring(4, 6);
+                const numbers = clean.substring(6);
+                return `${state} ${district} ${letters} ${numbers}`.trim();
+            }
+            return clean;
+        }
+
+        // Show toast notifications
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        // Detect device operating system
+        function getOS() {
+            const userAgent = window.navigator.userAgent || window.navigator.vendor || window.opera;
+            
+            if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
+                return 'iOS';
+            }
+            if (/android/i.test(userAgent)) {
+                return 'Android';
+            }
+            return 'desktop';
+        }
+
+        // Execute deep linking flow
+        function handleRegister(e) {
+            const os = getOS();
+
+            // Clear any active timer
+            if (redirectTimer) {
+                clearTimeout(redirectTimer);
+            }
+
+            if (os === 'iOS') {
+                showToast("Opening AP ASTraM app... (Ensure the app is installed)");
+
+                let appOpened = false;
+
+                const markAppOpened = () => {
+                    appOpened = true;
+                    clearTimeout(redirectTimer);
+                };
+
+                document.addEventListener(
+                    'visibilitychange',
+                    () => {
+                        if (document.hidden) {
+                            markAppOpened();
+                        }
+                    },
+                    { once: true }
+                );
+
+                window.addEventListener(
+                    'pagehide',
+                    markAppOpened,
+                    { once: true }
+                );
+
+                redirectTimer = setTimeout(() => {
+                    if (!appOpened) {
+                        showToast("App not detected. Opening App Store...");
+                        window.location.href = appStoreUrl;
+                    }
+                }, 3000);
+
+            } else if (os === 'Android') {
+                showToast("Opening AP ASTraM...");
+            } else {
+                e.preventDefault();
+                showToast("Please use a mobile device. Opening App Store page...");
+                setTimeout(() => {
+                    window.open(appStoreUrl, '_blank');
+                }, 1000);
+            }
+        }
+
+        // Event Listeners
+        registerBtn.addEventListener('click', handleRegister);
+
+        advancedToggle.addEventListener('click', () => {
+            const isVisible = advancedPanel.style.display === 'flex';
+            advancedPanel.style.display = isVisible ? 'none' : 'flex';
+        });
+
+        vidInput.addEventListener('input', (e) => {
+            vid = e.target.value || '9428';
+            updateUI();
+        });
+
+        vnoInput.addEventListener('input', (e) => {
+            vno = e.target.value.replace(/[-\s]/g, '').toUpperCase() || 'AP39UM0228';
+            updateUI();
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', parseQueryParams);
+    </script>
+</body>
+</html>
